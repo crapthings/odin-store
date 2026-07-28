@@ -1,3 +1,11 @@
 .tmp/
 .cache/
 *.log
+.DS_Store
+.env
+.env.*
+*.dSYM/
+*.odin-store/
+*.operational-corpus-manifest.json
+*.sqlite
+dist/

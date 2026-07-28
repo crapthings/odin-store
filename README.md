@@ -1,70 +1,85 @@
 # odin-store
 
-> Planned durable RDF Dataset layer for the Odin semantic ecosystem.
-> This repository currently contains a charter and implementation plan, not a
-> storage engine or a stable public API.
+`odin-store` is a durable, local RDF Dataset and provenance ledger for the
+[Odin semantic ecosystem](https://github.com/crapthings/odin-garden).
 
-`odin-store` is deliberately distinct from `odin-graph`:
+It stores immutable RDF snapshots, atomically publishes complete generations,
+and independently verifies a selected closure before exposing it to callers.
+The public package is deliberately small: [`odin-store/api.odin`](odin-store/api.odin).
+Directory layout, manifests, extents, numeric IDs, and derived projections are
+implementation details.
 
-```text
-odin-rdf    RDF terms, syntax, streaming I/O
-    |
-odin-graph  bounded in-memory RDF Dataset and immutable indexed views
-    |
-odin-store  durable snapshots, atomic commits, recovery, and backend policy
-    |                         |
-    +-------------------------+-- odin-sparql reads a frozen Dataset view
-                              +-- odin-reasoner may import/export a closure
+## Alpha status
+
+This is **v0.1.0-alpha.1**. It is supported on **macOS (Darwin) only** because
+the single-writer lock currently uses Darwin `flock`. The alpha is useful for
+local, single-writer workflows; it is not a promise of cross-platform support,
+multi-writer isolation, replication, network serving, SPARQL Update, or a
+general database transaction API.
+
+Every open verifies the selected immutable closure. Corrupt, unknown, or
+unsupported format state is rejected; the Store never attempts a best-effort
+repair or automatic migration.
+
+## What it provides
+
+- RDF Dataset mutation and immutable Snapshot reads.
+- Atomic local directory commits with dual Head publication and fresh-reopen
+  verification.
+- Exact RDF scans and a borrowed `odin-sparql` Dataset view.
+- Document versions, ordered chunks, extraction attempts, evidence links, and
+  append-only review events.
+- Rebuildable Q6/Q7/Q9 operational indexes; Q9 accelerates exact
+  candidate/provenance reads without becoming authority.
+- Read-only inspection, backup/restore candidates, and retention planning.
+
+Read [`docs/alpha-scope.md`](docs/alpha-scope.md) before treating an API or
+format feature as an alpha contract.
+
+## Privacy boundary
+
+The Store retains RDF terms and provenance references: document hashes and byte
+counts, caller-chosen source locators, chunk digests/ranges, configuration
+digests, attempt/profile metadata, evidence links, and review inputs. It does
+**not** retain source bytes, source quotes, prompts, credentials, or raw model
+output. Applications must choose non-sensitive source locators and retain their
+source archive separately; see [`docs/source-retention.md`](docs/source-retention.md).
+
+## Build and test
+
+The alpha uses sibling `odin-rdf` and `odin-sparql` checkouts. The pinned
+revisions and override variables are in [`docs/dependencies.md`](docs/dependencies.md).
+
+```sh
+mkdir odin-workspace && cd odin-workspace
+git clone https://github.com/crapthings/odin-store.git
+git clone https://github.com/crapthings/odin-rdf.git
+git clone https://github.com/crapthings/odin-sparql.git
+cd odin-store
+sh scripts/test-alpha.sh
 ```
 
-## Current decision
+The required Odin compiler release is `dev-2026-07`. CI runs the format,
+reference, native, and public-consumer gates on macOS; the larger C1 corpus is
+deliberately kept as a scheduled/manual correctness measurement, not a
+pull-request timing gate.
 
-The graph kernel is ready to be a building block, but it is **not** itself a
-durable store. Store work begins here only because we now want a place to make
-the operational contract explicit before implementation.
+## Format and operations
 
-The proposed first deliverable is intentionally small:
+- [`docs/format-v1.md`](docs/format-v1.md) — immutable on-disk format and
+  fail-closed verification.
+- [`docs/source-retention.md`](docs/source-retention.md) — source-content
+  ownership and restore boundary.
+- [`docs/retention.md`](docs/retention.md) — dry-run retention; automatic
+  deletion is disabled.
+- [`ROADMAP.md`](ROADMAP.md) — alpha scope and deliberately deferred work.
 
-> A single-process, single-writer RDF Dataset store that can atomically commit
-> an owned `odin-graph` snapshot and reopen the last committed snapshot after a
-> clean shutdown.
+## Ecosystem boundary
 
-This is a proposal, not an approved API. Before code is written, the next
-developer must confirm the durability and crash-recovery promise in
-[`TODO.md`](TODO.md). Do not claim crash safety merely because clean reopen
-works.
+`odin-rdf` owns RDF terms and syntax, `odin-sparql` owns SPARQL parsing and
+execution, `odin-reasoner` owns inference, and `odin-store` owns durable local
+snapshots and operational provenance. It does not replace those components.
 
-## Responsibilities
+## License
 
-`odin-store` owns:
-
-- storage directory layout and versioning;
-- atomic commit visibility and reopen/recovery behavior;
-- corruption, I/O, capacity, and version errors;
-- snapshot lifecycle across reopen and replacement; and
-- backend-specific operational limits.
-
-It does **not** own:
-
-- RDF parsing, serialization vocabulary, or term rules (`odin-rdf`);
-- RDF Dataset identity, graph scans, or in-memory query indexes (`odin-graph`);
-- SPARQL parsing, algebra, update semantics, or result encoding (`odin-sparql`);
-- RDFS/OWL inference rules or derivation semantics (`odin-reasoner`);
-- network serving, replication, authentication, backup service, multi-writer
-  isolation, MVCC, or a general database transaction API.
-
-## Starting point
-
-Read these in order:
-
-1. [`NEXT_CODEX.md`](NEXT_CODEX.md) — handoff and first-session procedure.
-2. [`TODO.md`](TODO.md) — the staged plan and acceptance gates.
-3. [`docs/adr/0001-first-store-contract.md`](docs/adr/0001-first-store-contract.md)
-   — proposed v0.1 contract and open decisions.
-4. The current sibling repositories: `../odin-graph`, `../odin-rdf`,
-   `../odin-sparql`, `../odin-reasoner`, and `../odin-garden`.
-
-## Repository status
-
-There is deliberately no implementation yet. The first code change should be
-made only after P0 in `TODO.md` is accepted and recorded in the ADR.
+[MIT](LICENSE)
