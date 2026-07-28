@@ -1,0 +1,43 @@
+name: alpha
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test-macos:
+    name: macOS alpha gates
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: odin-store
+      - uses: actions/checkout@v4
+        with:
+          repository: crapthings/odin-rdf
+          ref: eac24a8d3251d03cb3fe700e6ffbda0ad1a47ee4
+          path: odin-rdf
+      - uses: actions/checkout@v4
+        with:
+          repository: crapthings/odin-sparql
+          ref: 4150774bfecc23ea027036084b1edbd41dad13e5
+          path: odin-sparql
+      - name: Install Odin dev-2026-07
+        run: |
+          mkdir -p "$RUNNER_TEMP/odin"
+          curl --fail --location --silent --show-error \
+            https://github.com/odin-lang/Odin/releases/download/dev-2026-07/odin-macos-amd64-dev-2026-07.tar.gz \
+            | tar -xz -C "$RUNNER_TEMP/odin"
+          odin_bin=$(find "$RUNNER_TEMP/odin" -type f -name odin -perm -u+x | head -n 1)
+          test -n "$odin_bin"
+          echo "$(dirname "$odin_bin")" >> "$GITHUB_PATH"
+      - name: Verify public alpha boundary
+        working-directory: odin-store
+        env:
+          ODIN_RDF_PATH: ../odin-rdf
+          ODIN_SPARQL_PATH: ../odin-sparql
+        run: sh scripts/test-alpha.sh
