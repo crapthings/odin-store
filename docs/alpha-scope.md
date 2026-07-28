@@ -19,7 +19,7 @@ state.
 
 ## Public surface
 
-Import [`../odin-store/api.odin`](../odin-store/api.odin). The on-disk layout,
+Import [`../store/api.odin`](../store/api.odin). The on-disk layout,
 manifest encoding, numeric identifiers, extent arrangement, and derived
 projections are internal implementation details unless the format document says
 otherwise.

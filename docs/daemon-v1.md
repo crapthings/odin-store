@@ -28,9 +28,10 @@ scan. Status is:
 {"protocol_version":"odin-store-daemon/v1","operation":"status"}
 ```
 
-The successful response includes the Snapshot generation plus dataset, ledger,
-and operational digests. The daemon opens and closes a Snapshot for this
-request; it does not return an unpinned mutable Store head.
+The successful response includes the verified format major/minor version,
+whether the operational ledger feature is present, the Snapshot generation,
+and dataset, ledger, and operational digests. The daemon opens and closes a
+Snapshot for this request; it does not return an unpinned mutable Store head.
 
 `snapshot_scan` requires a named graph, an optional distinct IRI subject list,
 and `max_facts` from 1 to 1,000:

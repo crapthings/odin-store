@@ -10,7 +10,7 @@ import "core:sys/darwin"
 import "core:sys/posix"
 import "core:strings"
 import rdf "odin-rdf:rdf"
-import store "../../odin-store"
+import store "../../store"
 
 PROTOCOL_VERSION :: "odin-store-daemon/v1"
 MAX_FRAME_BYTES  :: 64 * 1024
@@ -22,6 +22,7 @@ Request :: struct {
 }
 Response :: struct {
 	Protocol_Version: string `json:"protocol_version"`, Ok: bool `json:"ok"`, Error: string `json:"error"`, Generation: u64 `json:"generation"`,
+	Format_Major: u16 `json:"format_major"`, Format_Minor: u16 `json:"format_minor"`, Operational_Ledger: bool `json:"operational_ledger"`,
 	Dataset_Digest: string `json:"dataset_digest"`, Ledger_Digest: string `json:"ledger_digest"`, Operational_Digest: string `json:"operational_digest"`,
 }
 Json_Term :: struct { Kind: string `json:"kind"`, Value: string `json:"value"`, Language: string `json:"language"`, Datatype: string `json:"datatype"` }
@@ -130,7 +131,7 @@ handle :: proc(fd: posix.FD, instance: ^store.Store) {
 	defer delete(dataset); defer delete(ledger); defer delete(operational)
 	if len(dataset) != 64 || len(ledger) != 64 || len(operational) != 64 { error_response(fd, "out of memory"); return }
 	if request.Operation == "status" {
-		send(fd, Response{Protocol_Version = PROTOCOL_VERSION, Ok = true, Generation = status.Generation, Dataset_Digest = dataset, Ledger_Digest = ledger, Operational_Digest = operational})
+		send(fd, Response{Protocol_Version = PROTOCOL_VERSION, Ok = true, Format_Major = status.Format_Major, Format_Minor = status.Format_Minor, Operational_Ledger = status.Operational_Ledger, Generation = status.Generation, Dataset_Digest = dataset, Ledger_Digest = ledger, Operational_Digest = operational})
 		return
 	}
 	if request.Operation != "snapshot_scan" { error_response(fd, "unsupported operation"); return }

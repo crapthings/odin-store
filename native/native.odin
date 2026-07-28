@@ -130,6 +130,7 @@ Verified_Open_Profile :: struct {
 
 Store :: struct {
 	root:             string,
+	format_major, format_minor: u16,
 	container_id:     [16]byte,
 	manifest_id:      [16]byte,
 	manifest_digest:  [32]byte,
@@ -156,6 +157,7 @@ Store :: struct {
 }
 
 Store_Status :: struct {
+	Format_Major, Format_Minor: u16,
 	Generation:     u64,
 	Dataset_Digest: [32]byte,
 	Ledger_Digest:  [32]byte,
@@ -200,6 +202,7 @@ Store_Check_Report :: struct {
 // can retain every immutable extent referenced by the view.
 Snapshot :: struct {
 	base:           ^Store,
+	format_major, format_minor: u16,
 	manifest_id:    [16]byte,
 	manifest_digest:[32]byte,
 	generation:     u64,
@@ -220,7 +223,7 @@ Snapshot :: struct {
 
 status :: proc(store: ^Store) -> (Store_Status, Error) {
 	if store == nil || !store.valid do return {}, .Invalid_Transaction
-	return {Generation = store.generation, Dataset_Digest = store.dataset_digest, Ledger_Digest = store.ledger_digest, Operational_Ledger = store.operational_ledger, Operational_Digest = store.operational_digest}, .None
+	return {Format_Major = store.format_major, Format_Minor = store.format_minor, Generation = store.generation, Dataset_Digest = store.dataset_digest, Ledger_Digest = store.ledger_digest, Operational_Ledger = store.operational_ledger, Operational_Digest = store.operational_digest}, .None
 }
 
 // verified_open_profile exposes timing only after the Store has passed the
@@ -285,7 +288,7 @@ check :: proc(root: string) -> (Store_Check_Report, Error) {
 
 snapshot_status :: proc(view: ^Snapshot) -> (Store_Status, Error) {
 	if view == nil || !view.valid do return {}, .Invalid_Transaction
-	return {Generation = view.generation, Dataset_Digest = view.dataset_digest, Ledger_Digest = view.ledger_digest, Operational_Ledger = view.operational_ledger, Operational_Digest = view.operational_digest}, .None
+	return {Format_Major = view.format_major, Format_Minor = view.format_minor, Generation = view.generation, Dataset_Digest = view.dataset_digest, Ledger_Digest = view.ledger_digest, Operational_Ledger = view.operational_ledger, Operational_Digest = view.operational_digest}, .None
 }
 
 @(private) active_closure_pin_count :: proc(store: ^Store) -> u64 {
@@ -399,6 +402,8 @@ snapshot :: proc(store: ^Store) -> (Snapshot, Error) {
 	}
 	return {
 		base = store,
+		format_major = store.format_major,
+		format_minor = store.format_minor,
 		manifest_id = store.manifest_id,
 		manifest_digest = store.manifest_digest,
 		generation = store.generation,
@@ -1103,6 +1108,8 @@ open :: proc(root: string) -> (Store, Error) {
 	profile.Total_Millis = time.duration_milliseconds(time.tick_diff(open_started, time.tick_now()))
 	return {
 		root = owned_root,
+		format_major = format_header.major,
+		format_minor = format_header.minor,
 		container_id = head.container_id,
 		manifest_id = head.manifest_id,
 		manifest_digest = head.manifest_digest,

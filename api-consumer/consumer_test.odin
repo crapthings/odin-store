@@ -7,7 +7,7 @@ import "core:testing"
 import rdf "odin-rdf:rdf"
 import sparql "odin-sparql:sparql"
 import sparql_engine "odin-sparql:sparql/engine"
-import store "../odin-store"
+import store "../store"
 
 Count :: struct { value: int }
 
@@ -63,6 +63,9 @@ test_minimal_public_api_owns_lifetimes_without_native_leakage :: proc(t: ^testin
 	defer store.Close_Snapshot(&snapshot)
 	status, status_error := store.Snapshot_Status(&snapshot)
 	testing.expect_value(t, status_error, store.Error.None)
+	testing.expect_value(t, status.Format_Major, u16(1))
+	testing.expect_value(t, status.Format_Minor, u16(0))
+	testing.expect(t, !status.Operational_Ledger)
 	testing.expect_value(t, status.Generation, u64(1))
 	count := Count{}
 	_, scan_error := store.Scan(&snapshot, {Graph_Mode = .Named, Graph = graph, Has_Predicate = true, Predicate = rdf.iri("urn:consumer:label")}, count_quad, &count)
@@ -81,6 +84,9 @@ test_minimal_public_api_owns_lifetimes_without_native_leakage :: proc(t: ^testin
 	testing.expect_value(t, snapshot_error, store.Error.None)
 	status, status_error = store.Snapshot_Status(&snapshot)
 	testing.expect_value(t, status_error, store.Error.None)
+	testing.expect_value(t, status.Format_Major, u16(1))
+	testing.expect_value(t, status.Format_Minor, u16(0))
+	testing.expect(t, !status.Operational_Ledger)
 	testing.expect_value(t, status.Generation, u64(1))
 
 	query_view: store.Query_View
@@ -222,6 +228,9 @@ test_operational_public_admission_is_atomic_and_survives_fresh_reopen :: proc(t:
 	store.Abort(&invalid_writer)
 	status, status_error := store.Get_Status(&instance)
 	testing.expect_value(t, status_error, store.Error.None)
+	testing.expect_value(t, status.Format_Major, u16(1))
+	testing.expect_value(t, status.Format_Minor, u16(0))
+	testing.expect(t, status.Operational_Ledger)
 	testing.expect_value(t, status.Generation, u64(3))
 
 	close_error := store.Close(&instance)
