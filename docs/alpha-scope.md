@@ -13,7 +13,7 @@ state.
 | Durability | immutable generations, dual Head publication, reopen verification | distributed consensus, replication, automatic repair |
 | RDF | mutation through the public Store API, immutable Snapshot reads, exact scans | an arbitrary RDF database feature set |
 | Queries | borrowed `odin-sparql` Dataset view | SPARQL Update or query-planner/index stability |
-| Provenance | document metadata, chunks, attempts, evidence, review events | source bytes, prompts, credentials, raw model output |
+| Provenance | document metadata, chunks, attempts, evidence, review events, and a Snapshot operational digest | source bytes, prompts, credentials, raw model output |
 | Indexes | Q6/Q7/Q9 are rebuildable accelerators | index files as authoritative data |
 | Maintenance | inspection, backup/restore candidates, dry-run retention | automatic deletion or migration |
 
