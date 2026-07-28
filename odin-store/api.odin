@@ -51,6 +51,7 @@ Status :: struct {
 	Generation:     u64,
 	Dataset_Digest: [32]byte,
 	Ledger_Digest:  [32]byte,
+	Operational_Digest: [32]byte,
 }
 
 Evidence :: struct {
@@ -182,7 +183,7 @@ Query_View :: struct {
 }
 
 @(private) public_status :: proc(value: native.Store_Status) -> Status {
-	return {Generation = value.Generation, Dataset_Digest = value.Dataset_Digest, Ledger_Digest = value.Ledger_Digest}
+	return {Generation = value.Generation, Dataset_Digest = value.Dataset_Digest, Ledger_Digest = value.Ledger_Digest, Operational_Digest = value.Operational_Digest}
 }
 
 @(private) public_error :: proc(value: native.Error) -> Error {

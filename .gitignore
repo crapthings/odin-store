@@ -9,3 +9,4 @@
 *.operational-corpus-manifest.json
 *.sqlite
 dist/
+/odin-stored

@@ -36,6 +36,17 @@ repair or automatic migration.
 Read [`docs/alpha-scope.md`](docs/alpha-scope.md) before treating an API or
 format feature as an alpha contract.
 
+## Operational-ledger boundary
+
+The operational ledger is schema-neutral infrastructure, not a SKOS or LLM
+workflow. Callers supply already-validated document identities, chunk metadata,
+RDF facts, evidence links, and review inputs; Store never reads source files,
+parses a domain vocabulary, calls a model, normalizes labels, merges entities,
+or chooses a final review status. Source bytes, prompts, raw model output, and
+application policy remain outside Store. The cross-project workload boundary is
+documented by Garden in its Store operational workload contract; this alpha is
+not yet a release-qualified ecosystem baseline.
+
 ## Privacy boundary
 
 The Store retains RDF terms and provenance references: document hashes and byte
@@ -63,6 +74,15 @@ The required Odin compiler release is `dev-2026-07`. CI runs the format,
 reference, native, and public-consumer gates on macOS; the larger C1 corpus is
 deliberately kept as a scheduled/manual correctness measurement, not a
 pull-request timing gate.
+
+## Experimental local daemon
+
+[`cmd/odin-stored`](cmd/odin-stored) is an experimental Unix-domain-socket
+boundary for applications that should not start a new bridge process for every
+request. It keeps Store ownership in Odin and intentionally exposes no TCP
+port. Its v1 protocol supports verified Snapshot status and bounded raw RDF
+named-graph scans; see
+[`docs/daemon-v1.md`](docs/daemon-v1.md) before using it.
 
 ## Format and operations
 
