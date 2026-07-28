@@ -1,15 +1,28 @@
 # odin-store
 
+> **Status:** `v0.1.0-alpha.1`; local, single-writer, macOS-only durability
+> alpha.
+>
+> **Role:** durable local RDF Dataset snapshots and schema-neutral operational
+> provenance.
+>
+> **Not:** a general database, network service, SPARQL Update engine, or SKOS
+> workflow.
+
 `odin-store` is a durable, local RDF Dataset and provenance ledger for the
 [Odin semantic ecosystem](https://github.com/crapthings/odin-garden).
 
 It stores immutable RDF snapshots, atomically publishes complete generations,
 and independently verifies a selected closure before exposing it to callers.
-The public package is deliberately small: [`odin-store/api.odin`](odin-store/api.odin).
+The public package is deliberately small: [`store/api.odin`](store/api.odin).
 Directory layout, manifests, extents, numeric IDs, and derived projections are
 implementation details.
 
-## Alpha status
+**Start here:** [quick start](#quick-start) ·
+[alpha scope](docs/alpha-scope.md) · [SDK design](docs/javascript-sdk-v1.md) ·
+[development](#development)
+
+## Status
 
 This is **v0.1.0-alpha.1**. It is supported on **macOS (Darwin) only** because
 the single-writer lock currently uses Darwin `flock`. The alpha is useful for
@@ -21,7 +34,7 @@ Every open verifies the selected immutable closure. Corrupt, unknown, or
 unsupported format state is rejected; the Store never attempts a best-effort
 repair or automatic migration.
 
-## What it provides
+## Scope
 
 - RDF Dataset mutation and immutable Snapshot reads.
 - Atomic local directory commits with dual Head publication and fresh-reopen
@@ -56,7 +69,7 @@ digests, attempt/profile metadata, evidence links, and review inputs. It does
 output. Applications must choose non-sensitive source locators and retain their
 source archive separately; see [`docs/source-retention.md`](docs/source-retention.md).
 
-## Build and test
+## Quick start
 
 The alpha uses sibling `odin-rdf` and `odin-sparql` checkouts. The pinned
 revisions and override variables are in [`docs/dependencies.md`](docs/dependencies.md).
@@ -70,12 +83,14 @@ cd odin-store
 sh scripts/test-alpha.sh
 ```
 
+## Development
+
 The required Odin compiler release is `dev-2026-07`. CI runs the format,
 reference, native, and public-consumer gates on macOS; the larger C1 corpus is
 deliberately kept as a scheduled/manual correctness measurement, not a
 pull-request timing gate.
 
-## Experimental local daemon
+## Local daemon
 
 [`cmd/odin-stored`](cmd/odin-stored) is an experimental Unix-domain-socket
 boundary for applications that should not start a new bridge process for every
