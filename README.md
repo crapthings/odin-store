@@ -20,6 +20,7 @@ implementation details.
 
 **Start here:** [quick start](#quick-start) ·
 [alpha scope](docs/alpha-scope.md) · [SDK design](docs/javascript-sdk-v1.md) ·
+[JavaScript alpha](sdk/javascript/README.md) ·
 [development](#development)
 
 ## Status

@@ -1,8 +1,13 @@
 # JavaScript SDK v1 design
 
-Status: design contract, not implemented in the alpha. This document defines
-the public JavaScript semantics before choosing a native binding or extending
-the experimental local daemon.
+Status: design contract with an initial read-only alpha package. This document
+defines the public JavaScript semantics before choosing a native binding or
+extending the experimental local daemon.
+
+The initial package now lives in [`../sdk/javascript`](../sdk/javascript). It
+implements the read-only `open`, `status`, and one-response `read` alpha
+described below. It deliberately attaches to an already managed local daemon;
+shipping platform binaries and automatic runtime startup remain separate work.
 
 ## Goal
 
@@ -16,8 +21,8 @@ import { OdinStore } from "@odin/store";
 const store = await OdinStore.open();
 ```
 
-`open()` resolves the project-local `.odin/store`. It creates an operational
-Store when that path is absent. An explicit path is optional:
+The target `open()` resolves the project-local `.odin/store` and creates an
+operational Store when that path is absent. An explicit path is optional:
 
 ```ts
 const store = await OdinStore.open({ path: "/data/catalog" });
@@ -26,6 +31,11 @@ const store = await OdinStore.open({ path: "/data/catalog" });
 Opening an existing Store always verifies its selected immutable closure. An
 unknown, corrupt, or unsupported Store fails; the SDK never creates a second
 empty Store beside an invalid one and never performs an implicit migration.
+
+The current read-only alpha resolves the same Store and private runtime paths,
+but only attaches to an already managed `odin-stored` process. It fails with a
+distinct `runtime_unavailable` error when no runtime is present. Automatic
+initialization and startup require the platform-binary distribution milestone.
 
 ## Public surface
 
@@ -139,14 +149,13 @@ not be reported as data corruption.
 
 ## Implementation sequence
 
-1. Publish this surface as a small TypeScript package with only `open`,
-   `status`, `read`, and `close`, backed by the existing daemon `status` and
-   `snapshot_scan` operations.
-2. Add a versioned, schema-neutral daemon write operation that accepts one
+1. Add a versioned, schema-neutral daemon write operation that accepts one
    validated transaction plan and returns a commit receipt. Migrate the
    application importer and review bridge to `write`.
-3. Add Snapshot-identity-preserving bounded pagination before a Wiki can
+2. Add Snapshot-identity-preserving bounded pagination before a Wiki can
    outgrow the daemon's current 1,000-fact response limit.
+3. Ship platform binaries and automatic local runtime startup so `open()` can
+   create or attach to the default Store without a separately managed daemon.
 4. Add `odin-store doctor` and make the SDK surface format/protocol mismatch
    errors before application work begins.
 
